@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#172033">
+<title>Roshan Ji Tailor</title>
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--ink:#172033;--muted:#697386;--accent:#1d5fd0;--line:#e5e9f0;--green:#16865b;--red:#c43b45}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,"Noto Sans Devanagari",sans-serif}
+header{background:#172033;color:white;padding:18px 16px;position:sticky;top:0;z-index:3}header h1{font-size:21px;margin:0}header p{margin:3px 0 0;color:#cbd5e1;font-size:12px}
+main{max-width:900px;margin:auto;padding:14px}.tabs{display:flex;gap:7px;overflow:auto;padding:3px 0 12px}.tabs button{white-space:nowrap;border:1px solid var(--line);background:white;border-radius:20px;padding:10px 14px;color:var(--ink)}.tabs button.active{background:var(--accent);color:white;border-color:var(--accent)}
+.panel{display:none}.panel.active{display:block}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stat,.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}.stat small{color:var(--muted)}.stat b{display:block;font-size:23px;margin-top:4px}
+h2{font-size:18px;margin:8px 0 12px}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}label{font-size:13px;color:var(--muted);display:block}input,select,textarea{width:100%;padding:11px;border:1px solid #d7deea;border-radius:9px;background:white;color:var(--ink);font:inherit;margin-top:4px}textarea{min-height:70px}button{cursor:pointer;font:inherit}.primary{background:var(--accent);color:white;border:0;border-radius:9px;padding:11px 15px;margin-top:12px}.secondary{background:#eef3fc;color:#174b9c;border:0;border-radius:9px;padding:10px 12px}.danger{background:#fff0f0;color:var(--red);border:0;border-radius:8px;padding:7px 10px}.wide{width:100%}.item{border:1px solid var(--line);border-radius:11px;padding:12px;margin:9px 0;background:white}.itemtop{display:flex;justify-content:space-between;gap:8px}.muted{color:var(--muted);font-size:12px}.pill{font-size:11px;border-radius:20px;padding:4px 8px;background:#eaf5ef;color:var(--green)}.pill.pending{background:#fff4df;color:#986000}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.search{margin-bottom:10px}.note{background:#fff8e7;border:1px solid #f2dfaa;padding:11px;border-radius:10px;font-size:13px;color:#74520a}.empty{text-align:center;color:var(--muted);padding:24px}.sectiontitle{margin-top:18px}
+@media(max-width:560px){.formgrid{grid-template-columns:1fr}.grid{gap:7px}.stat{padding:11px}.stat b{font-size:20px}}
+</style><link rel="manifest" href="./manifest.json"><link rel="icon" href="./icon.svg" type="image/svg+xml"></head>
+<body>
+<header><h1>✂️ Roshan Ji Tailor</h1><p>ग्राहक • नाप • ऑर्डर • हिसाब</p></header>
+<main>
+<div class="grid">
+ <div class="stat"><small>कुल ग्राहक</small><b id="sCustomers">0</b></div>
+ <div class="stat"><small>कुल ऑर्डर</small><b id="sOrders">0</b></div>
+ <div class="stat"><small>कुल प्राप्त पैसे</small><b id="sPaid">₹0</b></div>
+ <div class="stat"><small>बाकी पैसे</small><b id="sDue">₹0</b></div>
+</div>
+<nav class="tabs">
+<button class="active" data-tab="customers">ग्राहक</button><button data-tab="measure">नाप</button><button data-tab="orders">ऑर्डर</button><button data-tab="accounts">हिसाब</button><button data-tab="backup">बैकअप</button>
+</nav>
+<section id="customers" class="panel active">
+<h2>नया ग्राहक जोड़ें</h2>
+<div class="card"><div class="formgrid">
+<label>ग्राहक का नाम *<input id="cName" placeholder="नाम"></label>
+<label>मोबाइल नंबर<input id="cPhone" inputmode="tel" placeholder="मोबाइल"></label>
+<label>पता / गाँव<input id="cAddress" placeholder="पता"></label>
+<label>नोट<input id="cNote" placeholder="अन्य जानकारी"></label>
+</div><button class="primary" onclick="addCustomer()">ग्राहक सेव करें</button></div>
+<h2>ग्राहक सूची</h2><input class="search" id="customerSearch" placeholder="नाम या मोबाइल से खोजें" oninput="renderCustomers()"><div id="customerList"></div>
+</section>
+<section id="measure" class="panel">
+<h2>ग्राहक की नाप सेव करें</h2><div class="card"><label>ग्राहक चुनें<select id="mCustomer"></select></label><label style="margin-top:10px">कपड़े का प्रकार<select id="mType"><option>शर्ट</option><option>पैंट</option><option>कुर्ता</option><option>पायजामा</option><option>कोट / ब्लेजर</option><option>अन्य</option></select></label>
+<div class="formgrid sectiontitle" id="measureFields"></div><label style="margin-top:10px">नाप के बारे में नोट<textarea id="mNote" placeholder="जैसे फिटिंग या खास बदलाव"></textarea></label><button class="primary" onclick="saveMeasure()">नाप सेव करें</button></div><h2>सेव की गई नाप</h2><div id="measureList"></div>
+</section>
+<section id="orders" class="panel">
+<h2>नया ऑर्डर</h2><div class="card"><div class="formgrid">
+<label>ग्राहक *<select id="oCustomer"></select></label><label>कपड़ा / काम<input id="oWork" placeholder="जैसे 2 शर्ट, 1 पैंट"></label>
+<label>मात्रा<input id="oQty" type="number" min="1" value="1"></label><label>कुल सिलाई (₹)<input id="oTotal" type="number" min="0" value="0"></label>
+<label>एडवांस (₹)<input id="oAdvance" type="number" min="0" value="0"></label><label>डिलीवरी तारीख<input id="oDate" type="date"></label>
+</div><label style="margin-top:10px">नोट<textarea id="oNote"></textarea></label><button class="primary" onclick="addOrder()">ऑर्डर सेव करें</button></div>
+<h2>ऑर्डर सूची</h2><select id="orderFilter" onchange="renderOrders()"><option value="all">सभी ऑर्डर</option><option value="pending">अधूरे</option><option value="done">डिलीवर हो चुके</option></select><div id="orderList"></div>
+</section>
+<section id="accounts" class="panel"><h2>दुकान का हिसाब</h2><div class="card"><div class="formgrid">
+<label>खर्च का विवरण<input id="eTitle" placeholder="धागा, बिजली, किराया"></label><label>रकम (₹)<input id="eAmount" type="number" min="0"></label>
+</div><button class="primary" onclick="addExpense()">खर्च सेव करें</button></div><div id="accountSummary"></div><h2>खर्च रिकॉर्ड</h2><div id="expenseList"></div></section>
+<section id="backup" class="panel"><h2>डेटा बैकअप</h2><div class="note">यह शुरुआती संस्करण डेटा इसी ब्राउज़र/डिवाइस में सेव करता है। मोबाइल और टैबलेट के बीच अपने-आप सिंक अभी चालू नहीं है। नियमित बैकअप डाउनलोड करके सुरक्षित रखें।</div><div class="card"><button class="primary wide" onclick="exportData()">पूरा डेटा डाउनलोड करें</button><label style="margin-top:16px">बैकअप फाइल से डेटा वापस लाएँ<input type="file" id="restoreFile" accept=".json,application/json" onchange="importData(event)"></label><button class="danger" style="margin-top:16px" onclick="clearAll()">सारा डेटा मिटाएँ</button></div></section>
+</main>
+<script>
+const KEY='roshan_tailor_data_v1';
+let db=JSON.parse(localStorage.getItem(KEY)||'{"customers":[],"measures":[],"orders":[],"expenses":[]}');
+const $=id=>document.getElementById(id), money=n=>'₹'+Number(n||0).toLocaleString('en-IN');
+function save(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button,.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.tab).classList.add('active')});
+function addCustomer(){let name=$('cName').value.trim();if(!name)return alert('ग्राहक का नाम लिखें');db.customers.push({id:Date.now(),name,phone:$('cPhone').value.trim(),address:$('cAddress').value.trim(),note:$('cNote').value.trim(),created:new Date().toISOString()});['cName','cPhone','cAddress','cNote'].forEach(x=>$(x).value='');save();alert('ग्राहक सेव हो गया')}
+function customerName(id){return db.customers.find(c=>c.id==id)?.name||'हटाया गया ग्राहक'}
+function renderCustomers(){let q=$('customerSearch').value.toLowerCase();let a=db.customers.filter(c=>(c.name+' '+c.phone).toLowerCase().includes(q));$('customerList').innerHTML=a.length?a.map(c=>`<div class="item"><b>${esc(c.name)}</b><div class="muted">${esc(c.phone||'मोबाइल नहीं')} · ${esc(c.address||'पता नहीं')}</div><div class="actions"><button class="secondary" onclick="selectCustomer(${c.id})">नाप / ऑर्डर</button><button class="danger" onclick="delCustomer(${c.id})">हटाएँ</button></div></div>`).join(''):'<div class="empty">अभी कोई ग्राहक नहीं है।</div>';fillSelects()}
+function selectCustomer(id){$('mCustomer').value=id;$('oCustomer').value=id;document.querySelector('[data-tab="measure"]').click()}
+function delCustomer(id){if(confirm('ग्राहक हटाएँ? पुराने ऑर्डर रिकॉर्ड रहेंगे।')){db.customers=db.customers.filter(c=>c.id!==id);save()}}
+const fields=['लंबाई','छाती','कमर','सीट','कंधा','बाजू लंबाई','बाजू गोलाई','गला','कफ','मोहरी','जांघ','घुटना'];
+$('measureFields').innerHTML=fields.map((f,i)=>`<label>${f} (इंच)<input id="mf${i}" inputmode="decimal" placeholder="नाप"></label>`).join('');
+function fillSelects(){['mCustomer','oCustomer'].forEach(id=>{let old=$(id).value;$(id).innerHTML='<option value="">ग्राहक चुनें</option>'+db.customers.map(c=>`<option value="${c.id}">${esc(c.name)}${c.phone?' - '+esc(c.phone):''}</option>`).join('');$(id).value=old})}
+function saveMeasure(){let cid=$('mCustomer').value;if(!cid)return alert('ग्राहक चुनें');let vals=fields.map((f,i)=>({name:f,value:$('mf'+i).value.trim()})).filter(x=>x.value);if(!vals.length)return alert('कम से कम एक नाप भरें');db.measures.push({id:Date.now(),cid,type:$('mType').value,vals,note:$('mNote').value,date:new Date().toISOString()});fields.forEach((f,i)=>$('mf'+i).value='');$('mNote').value='';save();alert('नाप सेव हो गई')}
+function renderMeasures(){$('measureList').innerHTML=db.measures.slice().reverse().map(m=>`<div class="item"><b>${esc(customerName(m.cid))} — ${esc(m.type)}</b><div class="muted">${new Date(m.date).toLocaleDateString('hi-IN')}</div><p>${m.vals.map(v=>esc(v.name)+': '+esc(v.value)+'"').join(' · ')}</p>${m.note?`<div class="muted">${esc(m.note)}</div>`:''}<button class="danger" onclick="del('measures',${m.id})">हटाएँ</button></div>`).join('')||'<div class="empty">अभी कोई नाप सेव नहीं है।</div>'}
+function addOrder(){let cid=$('oCustomer').value,work=$('oWork').value.trim(),total=+ $('oTotal').value,advance=+$('oAdvance').value;if(!cid||!work)return alert('ग्राहक और काम भरें');if(advance>total)return alert('एडवांस कुल रकम से ज्यादा नहीं हो सकता');db.orders.push({id:Date.now(),cid,work,qty:+$('oQty').value||1,total,paid:advance,date:$('oDate').value,note:$('oNote').value,done:false,created:new Date().toISOString()});['oWork','oNote'].forEach(x=>$(x).value='');$('oTotal').value='0';$('oAdvance').value='0';save();alert('ऑर्डर सेव हो गया')}
+function renderOrders(){let f=$('orderFilter').value,a=db.orders.filter(o=>f==='all'||(f==='done'?o.done:!o.done));$('orderList').innerHTML=a.slice().reverse().map(o=>`<div class="item"><div class="itemtop"><b>${esc(customerName(o.cid))}</b><span class="pill ${o.done?'':'pending'}">${o.done?'डिलीवर':'बाकी काम'}</span></div><div>${esc(o.work)} · ${o.qty} पीस</div><div class="muted">डिलीवरी: ${o.date||'तय नहीं'}</div><p>कुल ${money(o.total)} · जमा ${money(o.paid)} · बाकी <b>${money(o.total-o.paid)}</b></p><div class="actions"><button class="secondary" onclick="payment(${o.id})">पेमेंट जोड़ें</button><button class="secondary" onclick="toggleDone(${o.id})">${o.done?'अधूरा करें':'डिलीवर मार्क करें'}</button><button class="danger" onclick="del('orders',${o.id})">हटाएँ</button></div></div>`).join('')||'<div class="empty">कोई ऑर्डर नहीं है।</div>'}
+function payment(id){let o=db.orders.find(x=>x.id===id),left=o.total-o.paid;if(left<=0)return alert('पूरा पेमेंट मिल चुका है');let n=prompt('कितने रुपये मिले? बाकी '+money(left),left);if(n===null)return;n=Number(n);if(!Number.isFinite(n)||n<=0||n>left)return alert('सही रकम लिखें');o.paid+=n;save()}
+function toggleDone(id){let o=db.orders.find(x=>x.id===id);o.done=!o.done;save()}
+function addExpense(){let title=$('eTitle').value.trim(),amount=+$('eAmount').value;if(!title||amount<=0)return alert('विवरण और सही रकम भरें');db.expenses.push({id:Date.now(),title,amount,date:new Date().toISOString()});$('eTitle').value='';$('eAmount').value='';save()}
+function renderAccounts(){let paid=db.orders.reduce((s,o)=>s+o.paid,0),due=db.orders.reduce((s,o)=>s+o.total-o.paid,0),expense=db.expenses.reduce((s,e)=>s+e.amount,0);$('accountSummary').innerHTML=`<div class="grid"><div class="stat"><small>कुल जमा</small><b>${money(paid)}</b></div><div class="stat"><small>कुल बाकी</small><b>${money(due)}</b></div><div class="stat"><small>कुल खर्च</small><b>${money(expense)}</b></div><div class="stat"><small>जमा - खर्च</small><b>${money(paid-expense)}</b></div></div>`;$('expenseList').innerHTML=db.expenses.slice().reverse().map(e=>`<div class="item"><b>${esc(e.title)}</b><div class="muted">${new Date(e.date).toLocaleDateString('hi-IN')}</div><b>${money(e.amount)}</b><button class="danger" onclick="del('expenses',${e.id})">हटाएँ</button></div>`).join('')||'<div class="empty">अभी कोई खर्च नहीं।</div>'}
+function del(type,id){if(confirm('यह रिकॉर्ड हटाएँ?')){db[type]=db[type].filter(x=>x.id!==id);save()}}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderAll(){$('sCustomers').textContent=db.customers.length;$('sOrders').textContent=db.orders.length;$('sPaid').textContent=money(db.orders.reduce((s,o)=>s+o.paid,0));$('sDue').textContent=money(db.orders.reduce((s,o)=>s+o.total-o.paid,0));renderCustomers();renderMeasures();renderOrders();renderAccounts()}
+function exportData(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Roshan-Ji-Tailor-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href)}
+function importData(ev){let f=ev.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.customers||!x.orders||!x.measures||!x.expenses)throw Error();if(confirm('मौजूदा डेटा की जगह बैकअप लाएँ?')){db=x;save();alert('बैकअप वापस आ गया')}}catch(e){alert('यह सही Roshan Ji Tailor बैकअप फाइल नहीं है')}ev.target.value=''};r.readAsText(f)}
+function clearAll(){if(confirm('क्या सच में पूरा डेटा हमेशा के लिए मिटाना है? पहले बैकअप लें।')){db={customers:[],measures:[],orders:[],expenses:[]};save()}}
+renderAll();
+</script><script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(console.error)); }</script></body></html>

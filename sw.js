@@ -1,4 +1,4 @@
-const CACHE = "roshan-tailor-v2";
+const CACHE = "roshan-tailor-v3";
 const FILES = ["./", "./index.html", "./manifest.json", "./icon.png"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)));
